@@ -136,7 +136,7 @@ Input `CommitConfigInput`:
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `message` | `str \| None` | `None` | A comment stored with the commit on the device. |
-| `revert_in` | `int \| None` | `None` | Seconds after which the device reverts the commit unless `confirm_commit` runs. Must be greater than 0. |
+| `revert_in` | `int \| None` | `None` | Seconds after which the device reverts the commit unless `confirm_commit` runs. A whole number greater than 0; strings such as `"60"`, booleans and floats are rejected. |
 | `save` | `bool` | `True` | Copy the running configuration to the startup configuration after the commit. |
 
 Output `CommitConfigOutput`:
@@ -339,6 +339,7 @@ These were not discussed and can be changed:
 - `diff_config.unified_diff` uses the format of `difflib.unified_diff`, not the `difflib.Differ` output that Scrapli Config calls `unified_diff`.
 - The error classes listed in [Errors](#errors), in a module for the whole package, with attributes a program can read. The base class is a subclass of Nornir's `OperationError`; this was decided in the discussion.
 - `load_config` rejects an empty or blank `config`.
+- `commit_config` rejects a `revert_in` that is not a whole number, such as `True` or `"60"`, which Pydantic would otherwise convert to `1` and `60`.
 - `DeviceRejectedError` as the base class of `LoadConfigError`, `CommitConfigError` and `RollbackConfigError`.
 - `get_config` reads one source per call.
 
