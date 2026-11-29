@@ -84,6 +84,29 @@ def test_error_survives_copy_and_pickle(error):
         assert clone.__dict__ == error.__dict__
 
 
+class _PackageCommitError(CommitConfigError):
+    """A subclass with its own argument, as an implementation package could define."""
+
+    def __init__(self, *, operation: str, code: int) -> None:
+        self.code = code
+        super().__init__(operation=operation, device_output=f"error {code}")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        NornirOperationsError(operation="commit_config", message="free text"),
+        _PackageCommitError(operation="commit_config", code=42),
+    ],
+    ids=["base", "package-subclass"],
+)
+def test_base_class_and_package_subclass_survive_copy_and_pickle(error):
+    for clone in (copy.copy(error), copy.deepcopy(error), pickle.loads(pickle.dumps(error))):
+        assert type(clone) is type(error)
+        assert str(clone) == str(error)
+        assert clone.__dict__ == error.__dict__
+
+
 class _ProbeInput(OperationModel):
     pass
 
