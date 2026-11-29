@@ -53,6 +53,7 @@ The package defines these exceptions in one module for the whole package, `norni
 | `CandidateAlreadyLoaded` | none | `load_config` or `configure` runs and a candidate is already loaded on the connection. |
 | `NoPendingCommit` | none | `confirm_commit` runs and no commit waits for confirmation. |
 | `PendingCommitExists` | none | `commit_config` runs while a commit waits for confirmation. |
+| `DeviceRejectedError` | `device_output: str \| None` | Base class of the three errors below, so that a caller can handle every rejection by the device with one class. |
 | `LoadConfigError`, `CommitConfigError`, `RollbackConfigError` | `device_output: str \| None` | The device rejects the action. |
 
 All of them are subclasses of one base class, `NornirOperationsError`, which is a subclass of `nornir.core.exceptions.OperationError`. Nornir describes `OperationError` as the "Base class of the errors raised by Operations", and its constructor requires the name of the Operation (`OperationError.__init__(operation, message)` in `nornir/core/exceptions.py` of Nornir 3.7.0b1). So:
@@ -337,6 +338,7 @@ These were not discussed and can be changed:
 - `confirm_commit` saves to startup when the `commit_config` call had `save=True`.
 - `diff_config.unified_diff` uses the format of `difflib.unified_diff`, not the `difflib.Differ` output that Scrapli Config calls `unified_diff`.
 - The error classes listed in [Errors](#errors), in a module for the whole package, with attributes a program can read. The base class is a subclass of Nornir's `OperationError`; this was decided in the discussion.
+- `DeviceRejectedError` as the base class of `LoadConfigError`, `CommitConfigError` and `RollbackConfigError`.
 - `get_config` reads one source per call.
 
 ## Open questions
