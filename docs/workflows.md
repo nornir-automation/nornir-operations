@@ -67,4 +67,4 @@ else:
 nr.run_operation(GetCommitStatus).result()
 ```
 
-An implementation that cannot revert a commit, or cannot use exactly 300 seconds, fails that host with `UnsupportedInput` and does not commit. See [`commit_config`](operations/config/commit_config.md).
+An implementation that cannot revert a commit, or cannot use exactly 300 seconds, fails that host with `UnsupportedInput` and does not commit. The candidate stays loaded on that host, so the engineer can run `commit_config` again without `revert_in`, or run `discard_config`. See [`commit_config`](operations/config/commit_config.md).

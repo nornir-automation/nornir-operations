@@ -152,7 +152,7 @@ An implementation must:
 - Raise `PendingCommitExists` when a commit already waits for confirmation.
 - Raise `UnsupportedInput` when it cannot store `message`, cannot revert a commit, or cannot use the exact `revert_in` value given. For example, NAPALM on IOS and Junos accepts only multiples of 60.
 - Not save to startup while the commit waits for confirmation, so that a reload also reverts the change. `saved` is then `False`.
-- Clear the candidate after the commit, whether it succeeds or fails.
+- Clear the candidate after it attempts the commit, whether the commit succeeds or the device rejects it. When it raises `NoCandidateLoaded`, `PendingCommitExists` or `UnsupportedInput`, it has not attempted the commit and leaves the candidate loaded, so the caller can run `commit_config` again with other inputs.
 - Raise `CommitConfigError` when the device rejects the commit, after it restores the previous configuration where the platform allows it.
 - Set `Result.changed` to `True`.
 
@@ -256,7 +256,7 @@ An implementation must:
 
 - Raise `CandidateAlreadyLoaded` when a candidate is already loaded, as `load_config` does.
 - Discard the candidate instead of committing when `task.is_dry_run()` is `True`, or when the diff is empty.
-- Discard the candidate when any step fails, then raise the error of that step.
+- When a step after the load fails, discard the candidate that `configure` loaded, then raise the error of that step. When the load itself fails, for example with `CandidateAlreadyLoaded`, leave any candidate that was loaded before `configure` ran in place.
 - Set `Result.diff` to `diff.device_diff` and `Result.changed` to `diff.changed`, also on a dry run.
 
 How it maps: the [`napalm_configure`](https://github.com/nornir-automation/nornir_napalm/blob/main/nornir_napalm/plugins/tasks/napalm_configure.py) task of `nornir_napalm` does the same sequence, follows `dry_run`, and sets `changed` from the length of the diff, also on a dry run. Neither library has a single method for it. `nornir_scrapli` provides separate tasks (`cfg_load_config`, `cfg_diff_config`, `cfg_commit_config`, `cfg_abort_config`) in [`nornir_scrapli/tasks/cfg`](https://github.com/scrapli/nornir_scrapli/tree/main/nornir_scrapli/tasks/cfg).
@@ -340,6 +340,8 @@ These were not discussed and can be changed:
 - The error classes listed in [Errors](#errors), in a module for the whole package, with attributes a program can read. The base class is a subclass of Nornir's `OperationError`; this was decided in the discussion.
 - `load_config` rejects an empty or blank `config`.
 - `commit_config` rejects a `revert_in` that is not a whole number, such as `True` or `"60"`, which Pydantic would otherwise convert to `1` and `60`.
+- `commit_config` leaves the candidate loaded when it fails before it attempts the commit, so the caller can retry with other inputs.
+- `configure` discards only a candidate it loaded itself, and never one that was loaded before it ran.
 - `DeviceRejectedError` as the base class of `LoadConfigError`, `CommitConfigError` and `RollbackConfigError`.
 - `get_config` reads one source per call.
 

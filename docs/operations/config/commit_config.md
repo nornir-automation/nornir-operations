@@ -40,7 +40,7 @@ An implementation must:
 - Raise `PendingCommitExists` when a commit already waits for confirmation.
 - Raise `UnsupportedInput` when it cannot store `message`, cannot revert a commit, or cannot use the exact `revert_in` value given. For example, NAPALM on IOS and Junos accepts only multiples of 60. It never rounds the value and never ignores an input.
 - Not save to startup while the commit waits for confirmation, so that a reload also reverts the change. `saved` is then `False`.
-- Clear the candidate after the commit, whether it succeeds or fails.
+- Clear the candidate after it attempts the commit, whether the commit succeeds or the device rejects it. When it raises `NoCandidateLoaded`, `PendingCommitExists` or `UnsupportedInput`, it has not attempted the commit and leaves the candidate loaded, so the caller can run `commit_config` again with other inputs.
 - Raise `CommitConfigError` when the device rejects the commit, after it restores the previous configuration where the platform allows it.
 - Set `Result.changed` to `True`.
 

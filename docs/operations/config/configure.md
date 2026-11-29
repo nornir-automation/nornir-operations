@@ -50,7 +50,7 @@ An implementation must:
 
 - Raise `CandidateAlreadyLoaded` when a candidate is already loaded, as `load_config` does.
 - Discard the candidate instead of committing when `task.is_dry_run()` is `True`, or when the diff is empty.
-- Discard the candidate when any step fails, then raise the error of that step.
+- When a step after the load fails, discard the candidate that `configure` loaded, then raise the error of that step. When the load itself fails, for example with `CandidateAlreadyLoaded`, leave any candidate that was loaded before `configure` ran in place.
 - Set `Result.diff` to `diff.device_diff` and `Result.changed` to `diff.changed`, also on a dry run.
 - Follow the requirements of `load_config`, `diff_config` and `commit_config` for each step.
 
