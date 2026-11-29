@@ -79,7 +79,7 @@ Input `LoadConfigInput`:
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `config` | `str` | required | The configuration text, already rendered. |
+| `config` | `str` | required | The configuration text, already rendered. An empty or blank text is rejected before any host runs, because with `replace=True` it would erase the device configuration. |
 | `replace` | `bool` | `False` | `False` merges the candidate, `True` replaces the whole configuration. |
 
 Output `LoadConfigOutput`:
@@ -338,6 +338,7 @@ These were not discussed and can be changed:
 - `confirm_commit` saves to startup when the `commit_config` call had `save=True`.
 - `diff_config.unified_diff` uses the format of `difflib.unified_diff`, not the `difflib.Differ` output that Scrapli Config calls `unified_diff`.
 - The error classes listed in [Errors](#errors), in a module for the whole package, with attributes a program can read. The base class is a subclass of Nornir's `OperationError`; this was decided in the discussion.
+- `load_config` rejects an empty or blank `config`.
 - `DeviceRejectedError` as the base class of `LoadConfigError`, `CommitConfigError` and `RollbackConfigError`.
 - `get_config` reads one source per call.
 
