@@ -25,11 +25,15 @@ from nornir_operations.config.commit import (
     RollbackConfigInput,
     RollbackConfigOutput,
 )
+from nornir_operations.config.configure import Configure, ConfigureInput, ConfigureOutput
 
 __all__ = [
     "CommitConfig",
     "CommitConfigInput",
     "CommitConfigOutput",
+    "Configure",
+    "ConfigureInput",
+    "ConfigureOutput",
     "ConfirmCommit",
     "ConfirmCommitInput",
     "ConfirmCommitOutput",
