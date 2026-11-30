@@ -69,7 +69,7 @@ def test_load_config_runs_through_nornir(run_fake):
     def task(task, params):
         return LoadConfigOutput(replace=params.replace)
 
-    result = run_fake(LoadConfig, {"config": "hostname r1", "replace": True}, task)
+    result = run_fake(LoadConfig, LoadConfigInput(config="hostname r1", replace=True), task)
     assert result.failed is False
     assert result.result == LoadConfigOutput(replace=True)
 

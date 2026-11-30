@@ -18,6 +18,7 @@
 - Every input and output model is a subclass of `OperationModel`: `extra="forbid"`, `frozen=True`.
 - Operation names, field names, types and defaults are exactly those of the spec.
 - Every exception requires `operation: str` as a keyword argument and is a subclass of `nornir.core.exceptions.OperationError` through `NornirOperationsError`.
+- Tests and documentation examples pass the input model to `run_operation`, not a dictionary, because a type checker does not check the field names of a dictionary and rejects a function that returns one for each host. Only the tests of input that Nornir rejects pass a dictionary, because an input model with that input cannot be built.
 - Documentation follows the writing rules of the organization: plain English, the most specific term, no jargon, written from the user's point of view, full phrases, neutral tone.
 - Run all commands from the repository root with `uv run`.
 
@@ -190,7 +191,7 @@ def test_diff_config_optional_fields_default_to_none():
 
 def test_load_config_runs_through_nornir(run_fake):
     # task returns LoadConfigOutput(replace=params.replace)
-    # result = run_fake(LoadConfig, {"config": "hostname r1", "replace": True}, task)
+    # result = run_fake(LoadConfig, LoadConfigInput(config="hostname r1", replace=True), task)
     # result.failed is False; result.result == LoadConfigOutput(replace=True)
 
 def test_diff_config_runs_through_nornir(run_fake):
@@ -272,7 +273,7 @@ def test_get_commit_status_rejects_a_negative_time_left():
 
 def test_commit_config_runs_through_nornir(run_fake):
     # task returns CommitConfigOutput(pending_confirmation=params.revert_in is not None, saved=False)
-    # result = run_fake(CommitConfig, {"revert_in": 300}, task); result.result.pending_confirmation is True
+    # result = run_fake(CommitConfig, CommitConfigInput(revert_in=300), task); result.result.pending_confirmation is True
 
 def test_confirm_rollback_and_status_run_through_nornir(run_fake):
     # one run each, with a task returning ConfirmCommitOutput(saved=True),
@@ -337,7 +338,7 @@ def test_configure_input_keeps_the_validation_of_load_and_commit():
 def test_configure_runs_through_nornir(run_fake):
     # task returns ConfigureOutput(diff=DiffConfigOutput(device_diff="", changed=False),
     #                              committed=False, pending_confirmation=False, saved=False)
-    # result = run_fake(Configure, {"config": "hostname r1"}, task); result.result.diff.changed is False
+    # result = run_fake(Configure, ConfigureInput(config="hostname r1"), task); result.result.diff.changed is False
 ```
 
 - [ ] **Step 2: Run the tests and check that they fail**
@@ -394,7 +395,7 @@ def test_get_config_rejects_an_unknown_source():
 
 def test_get_config_runs_through_nornir(run_fake):
     # task returns GetConfigOutput(source=params.source, config="hostname r1")
-    # result = run_fake(GetConfig, {"source": "startup"}, task); result.result.source == "startup"
+    # result = run_fake(GetConfig, GetConfigInput(source="startup"), task); result.result.source == "startup"
 
 def test_get_config_unsupported_source_fails_the_host(run_fake):
     # task raises UnsupportedInput(operation="get_config", field="source", reason="no startup configuration")
@@ -485,7 +486,7 @@ git commit -m "feat: declare the configuration Operations as Nornir entry points
 - Create: `docs/implementing-operations.md`, `docs/workflows.md`
 - Modify: `README.md`
 
-No code and no test. Each code example in the two pages imports only names defined in Tasks 1 to 6, and uses `nr.run_operation`.
+No code and no test. Each code example in the two pages imports only names defined in Tasks 1 to 6, uses `nr.run_operation`, and passes the input model, such as `LoadConfigInput(...)`, or a function that returns it for each host. It never passes a dictionary.
 
 - [ ] **Step 1: Write `docs/implementing-operations.md`**, with these sections:
   - How to register a task for a platform and a connection: `OperationRegistry.register(...)` and the entry-point group `nornir.plugins.operation_tasks` with names `<operation>.<platform>.<connection>`, from the module docstring of `nornir/core/operations.py`.

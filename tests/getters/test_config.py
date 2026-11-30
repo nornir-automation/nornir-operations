@@ -23,7 +23,7 @@ def test_get_config_runs_through_nornir(run_fake):
     def task(task, params):
         return GetConfigOutput(source=params.source, config="hostname r1")
 
-    result = run_fake(GetConfig, {"source": "startup"}, task)
+    result = run_fake(GetConfig, GetConfigInput(source="startup"), task)
     assert result.failed is False
     assert result.result.source == "startup"
 
@@ -32,6 +32,6 @@ def test_get_config_unsupported_source_fails_the_host(run_fake):
     def task(task, params):
         raise UnsupportedInput(operation="get_config", field="source", reason="no startup configuration")
 
-    result = run_fake(GetConfig, {"source": "startup"}, task)
+    result = run_fake(GetConfig, GetConfigInput(source="startup"), task)
     assert result.failed is True
     assert result.exception.field == "source"

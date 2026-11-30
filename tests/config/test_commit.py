@@ -60,7 +60,7 @@ def test_commit_config_runs_through_nornir(run_fake):
     def task(task, params):
         return CommitConfigOutput(pending_confirmation=params.revert_in is not None, saved=False)
 
-    result = run_fake(CommitConfig, {"revert_in": 300}, task)
+    result = run_fake(CommitConfig, CommitConfigInput(revert_in=300), task)
     assert result.failed is False
     assert result.result.pending_confirmation is True
 

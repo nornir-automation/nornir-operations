@@ -27,6 +27,8 @@ Not decided yet: the behavior of `save` on platforms where a commit already pers
 
 An Operation, introduced in [Nornir 3.7.0b1](https://github.com/nornir-automation/nornir/releases/tag/v3.7.0b1), is a subclass of `nornir.core.operations.Operation` with a `name`, an input model and an output model. An implementation is a task `def task(task: Task, params: Input) -> Output | Result[Output]`. It is registered for one `(operation, platform, connection)` key. `nr.run_operation(...)` runs, on each host, the task registered for the host's platform and connection. A host whose task returns another type fails with `OperationOutputError`. Source: `nornir/core/operations.py` in Nornir 3.7.0b1.
 
+`run_operation` accepts the input as an instance of the input model, a dictionary of its fields, `None` for the defaults, or a function that receives the host and returns its input. Its type annotation is `InT | Mapping[str, Any] | Callable[[Host], InT] | None`, so a type checker does not check the field names of a dictionary, and rejects a function that returns a dictionary. Verified with ty and pyright. The examples in this repository pass the input model, for example `CommitConfigInput(message="CHG-1234", revert_in=300)` or `lambda host: LoadConfigInput(config=rendered_config(host))`, so that a type checker reports a misspelled or missing field before the code runs. Nornir validates a dictionary when the Operation runs, and raises `OperationInputError` for a field that is misspelled or not valid.
+
 Both libraries keep the loaded candidate in the device or in the connection object:
 
 - [NAPALM](https://github.com/napalm-automation/napalm) uses config sessions on EOS, the candidate database on Junos and IOS-XR, and a file on flash on IOS and NX-OS.

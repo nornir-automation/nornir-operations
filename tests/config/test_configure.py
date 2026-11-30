@@ -29,6 +29,6 @@ def test_configure_runs_through_nornir(run_fake):
             saved=False,
         )
 
-    result = run_fake(Configure, {"config": "hostname r1"}, task)
+    result = run_fake(Configure, ConfigureInput(config="hostname r1"), task)
     assert result.failed is False
     assert result.result.diff.changed is False
