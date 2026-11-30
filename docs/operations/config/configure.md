@@ -5,9 +5,9 @@ An engineer runs `configure` to make a full change in one call: the configuratio
 Python classes: `nornir_operations.config.Configure`, `ConfigureInput`, `ConfigureOutput`.
 
 ```python
-from nornir_operations.config import Configure
+from nornir_operations.config import Configure, ConfigureInput
 
-results = nr.run_operation(Configure, {"config": rendered_config, "replace": True}).result()
+results = nr.run_operation(Configure, ConfigureInput(config=rendered_config, replace=True)).result()
 for host, multi_result in results.items():
     print(host, multi_result[0].diff)
 ```

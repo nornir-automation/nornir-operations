@@ -5,9 +5,9 @@ An engineer runs `get_config` to read one configuration from each device: the ru
 Python classes: `nornir_operations.getters.GetConfig`, `GetConfigInput`, `GetConfigOutput`.
 
 ```python
-from nornir_operations.getters import GetConfig
+from nornir_operations.getters import GetConfig, GetConfigInput
 
-results = nr.run_operation(GetConfig, {"source": "running", "sanitized": True}).result()
+results = nr.run_operation(GetConfig, GetConfigInput(source="running", sanitized=True)).result()
 ```
 
 ## Input

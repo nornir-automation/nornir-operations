@@ -5,9 +5,9 @@ An engineer runs `load_config` to place a configuration on the device as a candi
 Python classes: `nornir_operations.config.LoadConfig`, `LoadConfigInput`, `LoadConfigOutput`.
 
 ```python
-from nornir_operations.config import LoadConfig
+from nornir_operations.config import LoadConfig, LoadConfigInput
 
-results = nr.run_operation(LoadConfig, {"config": rendered_config, "replace": True}).result()
+results = nr.run_operation(LoadConfig, LoadConfigInput(config=rendered_config, replace=True)).result()
 ```
 
 ## Input

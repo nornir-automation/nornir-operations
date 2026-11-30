@@ -5,9 +5,9 @@ An engineer runs `commit_config` to apply the candidate loaded with [`load_confi
 Python classes: `nornir_operations.config.CommitConfig`, `CommitConfigInput`, `CommitConfigOutput`.
 
 ```python
-from nornir_operations.config import CommitConfig
+from nornir_operations.config import CommitConfig, CommitConfigInput
 
-nr.run_operation(CommitConfig, {"message": "CHG-1234", "revert_in": 300}).result()
+nr.run_operation(CommitConfig, CommitConfigInput(message="CHG-1234", revert_in=300)).result()
 ```
 
 ## Input
