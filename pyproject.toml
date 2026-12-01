@@ -30,6 +30,18 @@ dependencies = [
     "pydantic>=2.7,<3",
 ]
 
+# Lets Nornir find each Operation by its name, for example nr.run_operation("load_config").
+[project.entry-points."nornir.plugins.operations"]
+load_config = "nornir_operations.config:LoadConfig"
+diff_config = "nornir_operations.config:DiffConfig"
+discard_config = "nornir_operations.config:DiscardConfig"
+commit_config = "nornir_operations.config:CommitConfig"
+confirm_commit = "nornir_operations.config:ConfirmCommit"
+rollback_config = "nornir_operations.config:RollbackConfig"
+get_commit_status = "nornir_operations.config:GetCommitStatus"
+configure = "nornir_operations.config:Configure"
+get_config = "nornir_operations.getters:GetConfig"
+
 [project.urls]
 Homepage = "https://github.com/nornir-automation/nornir-operations"
 Repository = "https://github.com/nornir-automation/nornir-operations"
