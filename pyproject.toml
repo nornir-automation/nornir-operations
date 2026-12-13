@@ -41,6 +41,13 @@ rollback_config = "nornir_operations.config:RollbackConfig"
 get_commit_status = "nornir_operations.config:GetCommitStatus"
 configure = "nornir_operations.config:Configure"
 get_config = "nornir_operations.getters:GetConfig"
+get_facts = "nornir_operations.getters:GetFacts"
+get_interfaces = "nornir_operations.getters:GetInterfaces"
+get_lldp_neighbors = "nornir_operations.getters:GetLldpNeighbors"
+get_environment = "nornir_operations.getters:GetEnvironment"
+get_bgp_neighbors = "nornir_operations.getters:GetBgpNeighbors"
+ping = "nornir_operations.diagnostics:Ping"
+traceroute = "nornir_operations.diagnostics:Traceroute"
 
 [project.urls]
 Homepage = "https://github.com/nornir-automation/nornir-operations"
