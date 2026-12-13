@@ -52,7 +52,7 @@ These rules apply to every output model of the getters in this document, and to 
 7. **A duration is a `float` number of seconds, measured back from the time of the read.** For example `uptime_seconds` and `seconds_since_last_flap`. An implementation that gets a timestamp from the device converts it.
 8. **A count is an `int` greater than or equal to `0`.**
 
-The output models enforce these rules: they reject a value that breaks one, and never convert it. An implementation that returns an unconverted NAPALM value fails the host with `OperationOutputError`, so the implementer finds the mistake in their own tests, and a caller can rely on the rules. The models reject:
+The output models enforce these rules: they reject a value that breaks one, and never convert it. When an implementation builds an output model with an unconverted NAPALM value, Pydantic raises `ValidationError` in the task, and Nornir marks the host as failed with that exception. Nornir raises `OperationOutputError` only when the task returns another type than the output model (`nornir/core/operations.py` in Nornir 3.7.0b1). So the implementer finds the mistake in their own tests, and a caller can rely on the rules. The models reject:
 
 - An empty or blank string in any text field (rule 2).
 - A negative number in a count, a duration, a speed, an MTU, a memory value or a prefix count (rules 1, 7 and 8). This rejects the NAPALM `-1` placeholder.
