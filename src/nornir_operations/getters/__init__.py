@@ -1,6 +1,16 @@
 """Operations that read data from network devices, such as facts, interfaces or the configuration."""
 
 from nornir_operations.getters.config import ConfigSource, GetConfig, GetConfigInput, GetConfigOutput
+from nornir_operations.getters.environment import (
+    Cpu,
+    Fan,
+    GetEnvironment,
+    GetEnvironmentInput,
+    GetEnvironmentOutput,
+    Memory,
+    PowerSupply,
+    TemperatureSensor,
+)
 from nornir_operations.getters.facts import GetFacts, GetFactsInput, GetFactsOutput
 from nornir_operations.getters.interfaces import GetInterfaces, GetInterfacesInput, GetInterfacesOutput, Interface
 from nornir_operations.getters.lldp import (
@@ -13,9 +23,14 @@ from nornir_operations.getters.lldp import (
 
 __all__ = [
     "ConfigSource",
+    "Cpu",
+    "Fan",
     "GetConfig",
     "GetConfigInput",
     "GetConfigOutput",
+    "GetEnvironment",
+    "GetEnvironmentInput",
+    "GetEnvironmentOutput",
     "GetFacts",
     "GetFactsInput",
     "GetFactsOutput",
@@ -28,4 +43,7 @@ __all__ = [
     "Interface",
     "LldpCapability",
     "LldpNeighbor",
+    "Memory",
+    "PowerSupply",
+    "TemperatureSensor",
 ]
