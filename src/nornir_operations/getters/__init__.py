@@ -1,5 +1,14 @@
 """Operations that read data from network devices, such as facts, interfaces or the configuration."""
 
+from nornir_operations.getters.bgp import (
+    AddressFamily,
+    BgpAddressFamily,
+    BgpPeer,
+    BgpVrf,
+    GetBgpNeighbors,
+    GetBgpNeighborsInput,
+    GetBgpNeighborsOutput,
+)
 from nornir_operations.getters.config import ConfigSource, GetConfig, GetConfigInput, GetConfigOutput
 from nornir_operations.getters.environment import (
     Cpu,
@@ -22,9 +31,16 @@ from nornir_operations.getters.lldp import (
 )
 
 __all__ = [
+    "AddressFamily",
+    "BgpAddressFamily",
+    "BgpPeer",
+    "BgpVrf",
     "ConfigSource",
     "Cpu",
     "Fan",
+    "GetBgpNeighbors",
+    "GetBgpNeighborsInput",
+    "GetBgpNeighborsOutput",
     "GetConfig",
     "GetConfigInput",
     "GetConfigOutput",
