@@ -81,7 +81,7 @@ Output `PingOutput`:
 | Field | Type | Meaning |
 |---|---|---|
 | `destination` | `str` | The destination the probes were sent to, as given in the input. |
-| `probes_sent` | `int` | The number of probes sent. |
+| `probes_sent` | `int` | The number of probes sent, `> 0`, so that the packet loss can always be computed. |
 | `probes_received` | `int` | The number of probes that got a reply, from `0` to `probes_sent`. |
 | `rtt_min_ms` | `float \| None` | The shortest RTT, in milliseconds. `None` when no probe got a reply. |
 | `rtt_max_ms` | `float \| None` | The longest RTT, in milliseconds. `None` when no probe got a reply. |

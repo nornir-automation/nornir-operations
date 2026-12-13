@@ -9,6 +9,9 @@ from nornir_operations.getters import GetInterfaces, GetInterfacesInput
 
 results = nr.run_operation(GetInterfaces, GetInterfacesInput()).result()
 for host, result in results.items():
+    if result[0].failed:
+        print(host, "could not be read:", result[0].exception)
+        continue
     for name, interface in result[0].result.interfaces.items():
         if interface.is_enabled and not interface.is_up:
             print(host, name, "is enabled but down")

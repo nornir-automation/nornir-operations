@@ -9,6 +9,9 @@ from nornir_operations.getters import GetFacts, GetFactsInput
 
 results = nr.run_operation(GetFacts, GetFactsInput()).result()
 for host, result in results.items():
+    if result[0].failed:
+        print(host, "could not be read:", result[0].exception)
+        continue
     print(host, result[0].result.os_version)
 ```
 

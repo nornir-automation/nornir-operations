@@ -72,7 +72,7 @@ class PingOutput(OperationModel):
     """
 
     destination: Text
-    probes_sent: NonNegativeInt
+    probes_sent: PositiveInt
     probes_received: NonNegativeInt
     rtt_min_ms: NonNegativeFloat | None = None
     rtt_max_ms: NonNegativeFloat | None = None

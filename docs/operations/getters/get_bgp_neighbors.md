@@ -9,6 +9,9 @@ from nornir_operations.getters import GetBgpNeighbors, GetBgpNeighborsInput
 
 results = nr.run_operation(GetBgpNeighbors, GetBgpNeighborsInput(vrf="global")).result()
 for host, result in results.items():
+    if result[0].failed:
+        print(host, "could not be read:", result[0].exception)
+        continue
     for vrf in result[0].result.vrfs.values():
         for address, peer in vrf.peers.items():
             if peer.is_enabled and not peer.is_up:
@@ -47,7 +50,7 @@ for host, result in results.items():
 | `is_enabled` | `bool` | The peer is administratively enabled. |
 | `is_up` | `bool` | The session is established. |
 | `uptime_seconds` | `float \| None` | Seconds since the session was established. When `is_up` is `False`, the duration of the last session, as in NAPALM. |
-| `address_families` | `dict[str, BgpAddressFamily] \| None` | The prefix counts for each address family, keyed by `"ipv4"` or `"ipv6"`. |
+| `address_families` | `dict["ipv4" \| "ipv6", BgpAddressFamily] \| None` | The prefix counts for each address family, keyed by `"ipv4"` or `"ipv6"`. Other address families are not reported. |
 
 `BgpAddressFamily`: `received_prefixes`, `accepted_prefixes` and `sent_prefixes`, each an `int | None`, `>= 0`.
 
@@ -61,6 +64,7 @@ An implementation must:
 
 - Name the global VRF `"global"`, whatever the device calls it, and accept `vrf="global"`.
 - Return `vrfs={}` when `vrf` names a VRF that has no BGP peer or does not exist.
+- Drop any address family other than `"ipv4"` and `"ipv6"`, such as `vpnv4` or `l2vpn`. The output model rejects any other key, and the host would fail. It is not verified whether NAPALM drivers report other families.
 
 ## Equivalent in NAPALM
 

@@ -106,3 +106,8 @@ def test_device_rejection_fails_only_the_host(run_fake):
     result = run_fake(Ping, PingInput(destination="10.0.0.1", vrf="RED"), task)
     assert result.failed is True
     assert result.exception.device_output == "% VRF RED does not exist"
+
+
+def test_zero_probes_sent_is_rejected():
+    with pytest.raises(ValidationError):
+        PingOutput(destination="10.0.0.9", probes_sent=0, probes_received=0)

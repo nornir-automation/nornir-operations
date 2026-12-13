@@ -9,6 +9,9 @@ from nornir_operations.getters import GetLldpNeighbors, GetLldpNeighborsInput
 
 results = nr.run_operation(GetLldpNeighbors, GetLldpNeighborsInput()).result()
 for host, result in results.items():
+    if result[0].failed:
+        print(host, "could not be read:", result[0].exception)
+        continue
     for interface, neighbors in result[0].result.neighbors.items():
         for neighbor in neighbors:
             print(host, interface, "->", neighbor.remote_system_name, neighbor.remote_port)

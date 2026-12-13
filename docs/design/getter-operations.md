@@ -293,6 +293,7 @@ An implementation must:
 
 - Name the global VRF `"global"`, whatever the device calls it, and accept `vrf="global"`.
 - Return `vrfs={}` when `vrf` names a VRF that has no BGP peer or does not exist.
+- Drop any address family other than `"ipv4"` and `"ipv6"`, because the output model rejects any other key.
 
 How it maps to NAPALM `get_bgp_neighbors()`. NAPALM has no `vrf` input, so the implementation drops the other VRFs. NAPALM drivers already rename `default` to `"global"`, for example in `nxos.py` and `ios.py`.
 

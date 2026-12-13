@@ -9,6 +9,9 @@ from nornir_operations.getters import GetEnvironment, GetEnvironmentInput
 
 results = nr.run_operation(GetEnvironment, GetEnvironmentInput()).result()
 for host, result in results.items():
+    if result[0].failed:
+        print(host, "could not be read:", result[0].exception)
+        continue
     power_supplies = result[0].result.power_supplies
     if power_supplies is None:
         print(host, "power supplies were not read")
