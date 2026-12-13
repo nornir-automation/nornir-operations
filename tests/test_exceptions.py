@@ -10,6 +10,7 @@ from nornir_operations.exceptions import (
     CandidateAlreadyLoaded,
     CommitConfigError,
     DeviceRejectedError,
+    DiagnosticCommandError,
     LoadConfigError,
     NoCandidateLoaded,
     NoPendingCommit,
@@ -30,6 +31,7 @@ def _errors() -> list[NornirOperationsError]:
         LoadConfigError(operation="load_config", device_output="% Invalid input"),
         CommitConfigError(operation="commit_config"),
         RollbackConfigError(operation="rollback_config", device_output="no rollback file"),
+        DiagnosticCommandError(operation="ping", device_output="% VRF RED does not exist"),
     ]
 
 
@@ -37,7 +39,14 @@ def _errors() -> list[NornirOperationsError]:
 def test_error_is_an_operation_error(error):
     assert isinstance(error, NornirOperationsError)
     assert isinstance(error, OperationError)
-    assert error.operation in {"commit_config", "diff_config", "load_config", "confirm_commit", "rollback_config"}
+    assert error.operation in {
+        "commit_config",
+        "diff_config",
+        "load_config",
+        "confirm_commit",
+        "rollback_config",
+        "ping",
+    }
 
 
 def test_error_keeps_the_operation_name():
@@ -71,9 +80,15 @@ def test_device_rejected_message_includes_output():
     assert str(RollbackConfigError(operation="rollback_config")) == "rollback_config: the device rejected the rollback"
 
 
-@pytest.mark.parametrize("cls", [LoadConfigError, CommitConfigError, RollbackConfigError])
+@pytest.mark.parametrize("cls", [LoadConfigError, CommitConfigError, RollbackConfigError, DiagnosticCommandError])
 def test_device_errors_share_a_base(cls):
     assert issubclass(cls, DeviceRejectedError)
+
+
+def test_diagnostic_command_error_message():
+    error = DiagnosticCommandError(operation="ping", device_output="% VRF RED does not exist")
+    assert str(error) == "ping: the device rejected the command\n% VRF RED does not exist"
+    assert error.device_output == "% VRF RED does not exist"
 
 
 @pytest.mark.parametrize("error", _errors(), ids=lambda e: type(e).__name__)

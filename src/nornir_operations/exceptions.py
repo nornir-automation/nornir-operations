@@ -128,3 +128,13 @@ class RollbackConfigError(DeviceRejectedError):
     """The device rejected the rollback, or there is nothing to restore."""
 
     action = "the rollback"
+
+
+class DiagnosticCommandError(DeviceRejectedError):
+    """The device cannot run the ``ping`` or ``traceroute`` command.
+
+    For example, the VRF does not exist, or the source address is not on the device. A command
+    that runs and gets no reply is not an error.
+    """
+
+    action = "the command"

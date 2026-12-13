@@ -10,7 +10,9 @@ def test_version_is_set():
     assert nornir_operations.__version__ != ""
 
 
-@pytest.mark.parametrize("module", ["nornir_operations.getters", "nornir_operations.config"])
+@pytest.mark.parametrize(
+    "module", ["nornir_operations.getters", "nornir_operations.config", "nornir_operations.diagnostics"]
+)
 def test_subpackages_import(module: str):
     importlib.import_module(module)
 
