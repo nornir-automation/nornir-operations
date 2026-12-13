@@ -99,7 +99,7 @@ convention = "google"
 
 [tool.ruff.lint.flake8-type-checking]
 # Pydantic resolves annotations at runtime: keep these imports out of TYPE_CHECKING blocks.
-runtime-evaluated-base-classes = ["pydantic.BaseModel"]
+runtime-evaluated-base-classes = ["pydantic.BaseModel", "nornir_operations._models.OperationModel"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "ANN", "PLR2004", "S101"]
