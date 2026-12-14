@@ -42,7 +42,6 @@ The errors are in `nornir_operations.exceptions`.
 
 - [Configuration workflows](docs/workflows.md): a change with a dry run, a review before the commit, and a commit with a time limit.
 - [Implementing the Operations](docs/implementing-operations.md): what a package that runs the Operations on a platform must do, and the rules for output models.
-- [Implementing the getter and diagnostics Operations with NAPALM](docs/implementing-with-napalm.md): the NAPALM method to call for each Operation, and how to convert its result.
 - [Design of the configuration Operations](docs/design/config-operations.md): the choices made, and how they compare with NAPALM and Scrapli Config.
 - [Design of the getter Operations](docs/design/getter-operations.md): the rules for every output model, and how each field maps to NAPALM.
 - [Design of the diagnostics Operations](docs/design/diagnostics-operations.md): `ping`, `traceroute` and `DiagnosticCommandError`.

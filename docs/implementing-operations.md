@@ -99,8 +99,6 @@ def get_interfaces_eos(task: Task, params: GetInterfacesInput) -> Result[GetInte
     return Result(host=task.host, result=GetInterfacesOutput(interfaces=interfaces))
 ```
 
-[Implementing the getter and diagnostics Operations with NAPALM](implementing-with-napalm.md) lists, for each Operation, the NAPALM method to call and the conversions, and what each NAPALM driver provides.
-
 The example leaves `seconds_since_last_flap` as `None` for brevity; EOS reports a timestamp, which an implementation subtracts from the current time.
 
 ## Which error to raise
