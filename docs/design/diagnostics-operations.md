@@ -221,7 +221,7 @@ These were not discussed and can be changed:
 ## Documentation to write
 
 - A page for each Operation in `docs/operations/diagnostics/`.
-- A section on `DiagnosticCommandError` in the page for implementers, [Implementing the configuration Operations](../implementing-operations.md).
+- A section on `DiagnosticCommandError` in the page for implementers, [Implementing the Operations](../implementing-operations.md).
 - An update of the README to list the module and its Operations.
 
 ## Sources

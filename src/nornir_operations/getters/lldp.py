@@ -13,7 +13,7 @@ from nornir_operations._types import Text
 LldpCapability = Literal[
     "other", "repeater", "bridge", "wlan-access-point", "router", "telephone", "docsis-cable-device", "station"
 ]
-"""The capabilities an LLDP neighbor can advertise, as listed by NAPALM ``get_lldp_neighbors_detail``."""
+"""The capabilities an LLDP neighbor can advertise."""
 
 
 class LldpNeighbor(OperationModel):

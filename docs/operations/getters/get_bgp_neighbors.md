@@ -49,7 +49,7 @@ for host, result in results.items():
 | `description` | `str \| None` | The configured description of the peer. |
 | `is_enabled` | `bool` | The peer is administratively enabled. |
 | `is_up` | `bool` | The session is established. |
-| `uptime_seconds` | `float \| None` | Seconds since the session was established. When `is_up` is `False`, the duration of the last session, as in NAPALM. |
+| `uptime_seconds` | `float \| None` | Seconds since the session was established. When `is_up` is `False`, the duration of the last session. |
 | `address_families` | `dict["ipv4" \| "ipv6", BgpAddressFamily] \| None` | The prefix counts for each address family, keyed by `"ipv4"` or `"ipv6"`. Other address families are not reported. |
 
 `BgpAddressFamily`: `received_prefixes`, `accepted_prefixes` and `sent_prefixes`, each an `int | None`, `>= 0`.
@@ -64,19 +64,7 @@ An implementation must:
 
 - Name the global VRF `"global"`, whatever the device calls it, and accept `vrf="global"`.
 - Return `vrfs={}` when `vrf` names a VRF that has no BGP peer or does not exist.
-- Drop any address family other than `"ipv4"` and `"ipv6"`, such as `vpnv4` or `l2vpn`. The output model rejects any other key, and the host would fail. It is not verified whether NAPALM drivers report other families.
+- Drop any address family other than `"ipv4"` and `"ipv6"`, such as `vpnv4` or `l2vpn`. The output model rejects any other key, and the host would fail.
 
-## Equivalent in NAPALM
-
-NAPALM `get_bgp_neighbors()`, in [`napalm/base/base.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/base.py), has no `vrf` input, so the implementation drops the other VRFs. NAPALM drivers already rename `default` to `"global"`, for example in [`nxos.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/nxos/nxos.py) and [`ios.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/ios/ios.py).
-
-| NAPALM | `get_bgp_neighbors` | Conversion |
-|---|---|---|
-| key | `vrfs` key | None. |
-| `router_id` | `router_id` | `""` becomes `None`. |
-| `peers[*].local_as`, `remote_as`, `remote_id`, `description` | same names | `""`, `0` or `-1` becomes `None`. |
-| `peers[*].is_enabled`, `is_up` | same names | None. |
-| `peers[*].uptime` (int) | `uptime_seconds` (float) | `-1` becomes `None`. |
-| `peers[*].address_family` | `address_families` | `-1` in a prefix count becomes `None`. |
 
 See the [design document](../../design/getter-operations.md#5-get_bgp_neighbors).

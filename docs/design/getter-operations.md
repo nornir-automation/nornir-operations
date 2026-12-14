@@ -368,8 +368,9 @@ These were not discussed and can be changed:
 
 ## Documentation to write
 
-- A page for each Operation in `docs/operations/getters/`: what the engineer uses it for, the input and output fields, the errors, the requirements for an implementation, and the mapping to NAPALM.
-- A section in the page for implementers, [Implementing the configuration Operations](../implementing-operations.md), for the output rules and the table in [What each NAPALM driver can provide](#what-each-napalm-driver-can-provide).
+- A page for each Operation in `docs/operations/getters/`: what the engineer uses it for, the input and output fields, the errors, and the requirements for an implementation. The pages do not mention NAPALM, because NAPALM is a starting point, not a reference the Operations must stay aligned with.
+- A section in the page for implementers, [Implementing the Operations](../implementing-operations.md), for the output rules.
+- A page for teams that implement the Operations with NAPALM, [Implementing the getter and diagnostics Operations with NAPALM](../implementing-with-napalm.md), with the mapping of each Operation to NAPALM and the table in [What each NAPALM driver can provide](#what-each-napalm-driver-can-provide).
 - An update of the README to list the Operations.
 
 ## Sources

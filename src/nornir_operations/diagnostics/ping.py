@@ -12,7 +12,7 @@ from nornir_operations._types import Text
 
 
 class PingInput(OperationModel):
-    """Input of ``ping``. The defaults of the numbers are the NAPALM defaults.
+    """Input of ``ping``.
 
     Arguments:
         destination: The address or hostname to send the probes to

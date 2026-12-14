@@ -24,7 +24,7 @@ for host, result in results.items():
 | `ttl` | `int` | `255` | The maximum number of hops, from `1` to `255`. |
 | `timeout` | `int` | `2` | Seconds to wait for each reply, `> 0`. |
 
-The defaults of `ttl` and `timeout` are the NAPALM defaults. The numbers must be whole numbers: `True` and `"2"` are rejected. An empty or blank `destination`, `source` or `vrf` is rejected before any host runs.
+The numbers must be whole numbers: `True` and `"2"` are rejected. An empty or blank `destination`, `source` or `vrf` is rejected before any host runs.
 
 ## Output
 
@@ -49,7 +49,7 @@ The defaults of `ttl` and `timeout` are the NAPALM defaults. The numbers must be
 | `host_name` | `str \| None` | The name of the address that replied, when the device resolves it. |
 | `rtt_ms` | `float \| None` | The round-trip time of the probe, in milliseconds. `None` when the probe was lost. |
 
-The output does not say whether the destination was reached. NAPALM does not report it, and the destination can be a hostname, so comparing it with the last hop is not reliable.
+The output does not say whether the destination was reached. The destination can be a hostname, so comparing it with the last hop is not reliable.
 
 ## Errors
 
@@ -67,19 +67,7 @@ An implementation must:
 - Raise `UnsupportedInput` for an input value that the platform cannot honor, including a default value.
 - Treat `vrf="global"` as `vrf=None`.
 
-The output model rejects a hop or probe number lower than `1`, an empty or blank address or name, and a negative round-trip time. It accepts the text `"*"`, so an implementation must convert the NAPALM marker for a lost probe to `None` itself.
+The output model rejects a hop or probe number lower than `1`, an empty or blank address or name, and a negative round-trip time. It accepts the text `"*"`, so an implementation must convert a marker for a lost probe, such as `"*"`, to `None` itself.
 
-## Equivalent in NAPALM
-
-NAPALM `traceroute(destination, source, ttl, timeout, vrf)`, in [`napalm/base/base.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/base.py), with its defaults in [`napalm/base/constants.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/constants.py):
-
-| NAPALM | `traceroute` | Conversion |
-|---|---|---|
-| `success[<hop>].probes[<probe>]` | `hops[<hop>].probes[<probe>]` | None. |
-| `ip_address`, `host_name` | same names | `"*"` (the NAPALM constants `TRACEROUTE_NULL_IP_ADDRESS` and `TRACEROUTE_NULL_HOST_NAME`) or `""` becomes `None`. |
-| `rtt` | `rtt_ms` | `0.0` on a lost probe becomes `None`. |
-| `error` | `DiagnosticCommandError(device_output=...)` | Except an error that means that no reply came back, which becomes a normal output. The IOS-XR NETCONF driver returns `"Timed out while waiting for reply"`, and the IOS-XR driver returns `"Device returned empty results."`. It is not verified whether these mean that no probe got a reply or that the command failed. |
-
-NAPALM `traceroute` is implemented by the EOS, IOS, IOS-XR, IOS-XR NETCONF, Junos, NX-OS and NX-OS SSH drivers.
 
 See the [design document](../../design/diagnostics-operations.md#2-traceroute).

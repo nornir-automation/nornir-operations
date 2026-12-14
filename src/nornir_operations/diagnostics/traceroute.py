@@ -12,7 +12,7 @@ from nornir_operations._types import Text
 
 
 class TracerouteInput(OperationModel):
-    """Input of ``traceroute``. The defaults of the numbers are the NAPALM defaults.
+    """Input of ``traceroute``.
 
     Arguments:
         destination: The address or hostname to trace the path to

@@ -17,8 +17,6 @@ for host, result in results.items():
             print(host, interface, "->", neighbor.remote_system_name, neighbor.remote_port)
 ```
 
-This one Operation covers both NAPALM `get_lldp_neighbors` and `get_lldp_neighbors_detail`.
-
 ## Input
 
 | Field | Type | Default | Meaning |
@@ -61,17 +59,5 @@ An implementation must:
 - Use the same local interface names as [`get_interfaces`](get_interfaces.md), so that a caller can join the two outputs.
 - Map each capability that the device reports to one of the `LldpCapability` values, such as `mac-bridge` to `bridge`.
 
-## Equivalent in NAPALM
-
-NAPALM `get_lldp_neighbors_detail(interface="")`, in [`napalm/base/base.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/base.py), fills every field. Pass `params.interface or ""`.
-
-| NAPALM | `get_lldp_neighbors` | Conversion |
-|---|---|---|
-| key | key | None. |
-| `parent_interface`, `remote_system_name`, `remote_system_description`, `remote_chassis_id`, `remote_port`, `remote_port_description` | same names | `""` becomes `None`. |
-| `remote_system_capab` | `remote_system_capabilities` | None. |
-| `remote_system_enable_capab` | `remote_system_enabled_capabilities` | None. The NAPALM docstring spells it `remote_system_enabled_capab`, but [`napalm/base/models.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/models.py) and the drivers use `remote_system_enable_capab`. |
-
-NAPALM `get_lldp_neighbors()` fills two fields: `hostname` becomes `remote_system_name`, and `port` becomes `remote_port`. The other fields are `None`. It has no `interface` input, so the implementation drops the other interfaces. It is not verified that the summary `port` holds the same value as the detail `remote_port` on every driver.
 
 See the [design document](../../design/getter-operations.md#3-get_lldp_neighbors).

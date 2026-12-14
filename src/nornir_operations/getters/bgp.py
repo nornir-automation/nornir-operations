@@ -11,7 +11,7 @@ from nornir_operations._models import OperationModel
 from nornir_operations._types import Text
 
 AddressFamily = Literal["ipv4", "ipv6"]
-"""The address families of a BGP peer, as named by NAPALM ``get_bgp_neighbors``."""
+"""The address families for which the output reports prefix counts."""
 
 
 class BgpAddressFamily(OperationModel):

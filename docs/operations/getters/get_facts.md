@@ -43,16 +43,5 @@ An implementation must:
 
 - Return `None` for each field the device does not report.
 
-## Equivalent in NAPALM
-
-NAPALM `get_facts()`, in [`napalm/base/base.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/base.py):
-
-| NAPALM | `get_facts` | Conversion |
-|---|---|---|
-| `hostname`, `fqdn`, `vendor`, `model`, `serial_number`, `os_version` | same names | `""` becomes `None`. |
-| `uptime` | `uptime_seconds` | `-1` or `-1.0` becomes `None`. |
-| `interface_list` | none | Dropped. [`get_interfaces`](get_interfaces.md) lists the interfaces. |
-
-Scrapli Config `get_version()` returns the software version, and can fill `os_version`.
 
 See the [design document](../../design/getter-operations.md#1-get_facts).

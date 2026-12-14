@@ -29,7 +29,7 @@ for host, result in results.items():
 | `ttl` | `int` | `255` | The TTL of each probe, from `1` to `255`. |
 | `timeout` | `int` | `2` | Seconds to wait for each reply, `> 0`. |
 
-The defaults of `count`, `size`, `ttl` and `timeout` are the NAPALM defaults. The numbers must be whole numbers: `True` and `"5"` are rejected. An empty or blank `destination`, `source`, `source_interface` or `vrf` is rejected before any host runs.
+The numbers must be whole numbers: `True` and `"5"` are rejected. An empty or blank `destination`, `source`, `source_interface` or `vrf` is rejected before any host runs.
 
 ## Output
 
@@ -73,18 +73,5 @@ An implementation must:
 
 The output model rejects a `probes_received` greater than `probes_sent`, a round-trip time that is set when `probes_received` is `0`, and more `replies` than `probes_received`.
 
-## Equivalent in NAPALM
-
-NAPALM `ping(destination, source, ttl, timeout, size, count, vrf, source_interface)`, in [`napalm/base/base.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/base.py), with its defaults in [`napalm/base/constants.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/constants.py). NAPALM uses `""` for `source`, `source_interface` and `vrf` when they are not set.
-
-| NAPALM | `ping` | Conversion |
-|---|---|---|
-| `success.probes_sent` | `probes_sent` | None. |
-| `success.packet_loss` | `probes_received` | On EOS, IOS and NX-OS, `packet_loss` is the number of lost probes: `probes_received = probes_sent - packet_loss`. On Junos it is a percentage: `probes_received = round(probes_sent * (100 - packet_loss) / 100)`. |
-| `success.rtt_min`, `rtt_max`, `rtt_avg`, `rtt_stddev` | `rtt_min_ms`, `rtt_max_ms`, `rtt_avg_ms`, `rtt_stddev_ms` | `0.0` becomes `None` when `probes_received` is `0`. |
-| `success.results[*].ip_address`, `rtt` | `replies[*].ip_address`, `rtt_ms` | `"*"` or `""` becomes `None`. |
-| `error` | `DiagnosticCommandError(device_output=...)` | Except the Junos error `"Packet loss 100"`, which means that no probe got a reply. It becomes a normal output with `probes_received=0` ([`junos.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/junos/junos.py)). |
-
-NAPALM `ping` is implemented by the EOS, IOS, Junos, NX-OS and NX-OS SSH drivers. The IOS-XR and IOS-XR NETCONF drivers do not implement it. The NAPALM docstrings do not state the unit of `rtt`; the examples look like milliseconds, which is not verified on every driver.
 
 See the [design document](../../design/diagnostics-operations.md#1-ping).

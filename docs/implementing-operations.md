@@ -71,7 +71,7 @@ The output models of the getters, `ping` and `traceroute` follow eight rules, fr
 
 The models enforce these rules: they reject a value that breaks one, and never convert it. They reject an empty or blank string in a text field or a key, a negative count, duration, speed, wattage, memory value or prefix count, an MTU or an AS number of `0` or less, a `usage_percent` outside `0` to `100`, a MAC address that is not in the format `FA:16:3E:57:33:61`, and an empty list of LLDP neighbors for an interface. When a task builds an output model with such a value, Pydantic raises `ValidationError` in the task, and Nornir marks the host as failed with it.
 
-So convert each NAPALM value before you build the model:
+So convert each value before you build the model. For example, with NAPALM:
 
 ```python
 from nornir.core.task import Result, Task
@@ -98,6 +98,8 @@ def get_interfaces_eos(task: Task, params: GetInterfacesInput) -> Result[GetInte
     }
     return Result(host=task.host, result=GetInterfacesOutput(interfaces=interfaces))
 ```
+
+[Implementing the getter and diagnostics Operations with NAPALM](implementing-with-napalm.md) lists, for each Operation, the NAPALM method to call and the conversions, and what each NAPALM driver provides.
 
 The example leaves `seconds_since_last_flap` as `None` for brevity; EOS reports a timestamp, which an implementation subtracts from the current time.
 
@@ -159,17 +161,3 @@ This table shows which inputs and outputs an implementation that calls each libr
 | `get_config.clean` | S | S | S | S | S |
 
 A "none" does not mean the platform cannot do it. It means that an implementation must add the code or raise `UnsupportedInput`.
-
-## What each NAPALM driver provides for the getters
-
-This table lists what an implementation that calls each NAPALM driver must convert, or cannot fill. Source: the drivers at NAPALM commit [`691d5a7`](https://github.com/napalm-automation/napalm/tree/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm). "Not verified" means that the design did not check the driver code for that field.
-
-| Getter and field | EOS | IOS | IOS-XR | IOS-XR NETCONF | Junos | NX-OS | NX-OS SSH |
-|---|---|---|---|---|---|---|---|
-| Getter implemented | all five | all five | all five | all five | all five | all five | all five (LLDP from the shared NX-OS base class) |
-| `get_interfaces.seconds_since_last_flap` | timestamp; subtract from the current time | always `-1.0`; `None` | `LastStateTransitionTime / 1e9`; not verified whether it is a timestamp or a duration | always `-1.0`; `None` | already seconds since the change | timestamp computed by the driver; subtract from the current time | always `-1.0`; `None` |
-| `get_environment.memory` units | KiB; multiply by 1024 | bytes, from `show memory statistics` | not verified | not verified | MB from `memory-dram-size`; the used value is computed by the driver from a percentage | the driver multiplies by 1000; not verified | KiB; multiply by 1024 |
-| `get_environment` empty section | not verified | not verified | not verified | not verified | not verified | not verified | not verified |
-| `get_lldp_neighbors` summary `port` equal to detail `remote_port` | not verified | not verified | not verified | not verified | not verified | not verified | not verified |
-| `ping` | implemented | implemented | not implemented | not implemented | implemented; `packet_loss` is a percentage, and 100% loss is returned as an error | implemented | implemented |
-| `traceroute` | implemented | implemented | implemented | implemented | implemented | implemented | implemented |

@@ -55,26 +55,7 @@ An implementation must:
 - Convert a timestamp of the last change into seconds since that change.
 - Convert the speed into Mbit/s.
 
-The output model rejects a negative speed or duration, an MTU of `0` or less, an empty description and a MAC address in another format. Building it with an unconverted NAPALM value raises `ValidationError`, and the host fails.
+The output model rejects a negative speed or duration, an MTU of `0` or less, an empty description and a MAC address in another format. Building it with an unconverted value, such as `-1` for an unknown speed, raises `ValidationError`, and the host fails.
 
-## Equivalent in NAPALM
-
-NAPALM `get_interfaces()`, in [`napalm/base/base.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/base.py):
-
-| NAPALM | `get_interfaces` | Conversion |
-|---|---|---|
-| key | key | None. |
-| `is_up`, `is_enabled` | same names | None. |
-| `description` | `description` | `""` becomes `None`. |
-| `speed` (float, Mbit/s) | `speed_mbps` | `-1` or `-1.0` becomes `None`. |
-| `mtu` | `mtu_bytes` | `-1` or `0` becomes `None`. |
-| `mac_address` | `mac_address` | `""` becomes `None`. |
-| `last_flapped` | `seconds_since_last_flap` | `-1.0` becomes `None`. Otherwise, depends on the driver; see the table below. |
-
-The meaning of `last_flapped` differs on each NAPALM driver, at commit `691d5a7`:
-
-| EOS | IOS | IOS-XR | IOS-XR NETCONF | Junos | NX-OS | NX-OS SSH |
-|---|---|---|---|---|---|---|
-| timestamp; subtract from the current time | always `-1.0`; `None` | `LastStateTransitionTime / 1e9`; not verified whether it is a timestamp or a duration | always `-1.0`; `None` | already seconds since the change | timestamp computed by the driver; subtract from the current time | always `-1.0`; `None` |
 
 See the [design document](../../design/getter-operations.md#2-get_interfaces).

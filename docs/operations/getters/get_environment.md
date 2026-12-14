@@ -60,28 +60,8 @@ Each section is `None` when it was not read, because the platform or the library
 
 An implementation must:
 
-- Convert memory values into bytes. NAPALM drivers use different units; see the table below.
+- Convert memory values into bytes.
 - Return `None` for a section the platform or the library cannot read, and `{}` only when it read the section and found nothing, or when it cannot tell the two cases apart.
 
-## Equivalent in NAPALM
-
-NAPALM `get_environment()`, in [`napalm/base/base.py`](https://github.com/napalm-automation/napalm/blob/691d5a7b7d976db666e73002397e8710b30e4cc1/napalm/base/base.py):
-
-| NAPALM | `get_environment` | Conversion |
-|---|---|---|
-| `fans[*].status` | `fans[*].is_ok` | None. |
-| `temperature[*]` | `temperature_sensors[*]` | `temperature` becomes `temperature_celsius`; `-1.0` becomes `None`. |
-| `power[*].status`, `output`, `capacity` | `power_supplies[*].is_ok`, `output_watts`, `capacity_watts` | `-1.0` becomes `None`. |
-| `cpu[<int>]["%usage"]` | `cpus["<int>"].usage_percent` | The key becomes text. |
-| `memory.available_ram` | `memory.total_ram_bytes` | Converted into bytes. NAPALM describes `available_ram` as the "Total amount of RAM installed in the device", not the free RAM. |
-| `memory.used_ram` | `memory.used_ram_bytes` | Converted into bytes. |
-
-NAPALM returns `{}` both for a section that is empty and for a section that the driver did not read, so a NAPALM-based implementation returns `{}`.
-
-The unit of the NAPALM memory values differs on each driver, at commit `691d5a7`:
-
-| EOS | IOS | IOS-XR | IOS-XR NETCONF | Junos | NX-OS | NX-OS SSH |
-|---|---|---|---|---|---|---|
-| KiB; multiply by 1024 | bytes, from `show memory statistics` | not verified | not verified | MB from `memory-dram-size`; the used value is computed by the driver from a percentage | the driver multiplies by 1000; not verified | KiB; multiply by 1024 |
 
 See the [design document](../../design/getter-operations.md#4-get_environment).
