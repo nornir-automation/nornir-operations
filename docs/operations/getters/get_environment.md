@@ -1,0 +1,67 @@
+# `get_environment`
+
+An engineer runs `get_environment` to read the health of the hardware of each device: its fans, temperature sensors, power supplies, CPU usage and memory usage. For example, to find the devices with a failed fan or power supply, or the devices whose memory usage is above a threshold.
+
+Python classes: `nornir_operations.getters.GetEnvironment`, `GetEnvironmentInput`, `GetEnvironmentOutput`, `Fan`, `TemperatureSensor`, `PowerSupply`, `Cpu`, `Memory`.
+
+```python
+from nornir_operations.getters import GetEnvironment, GetEnvironmentInput
+
+results = nr.run_operation(GetEnvironment, GetEnvironmentInput()).result()
+for host, result in results.items():
+    if result[0].failed:
+        print(host, "could not be read:", result[0].exception)
+        continue
+    power_supplies = result[0].result.power_supplies
+    if power_supplies is None:
+        print(host, "power supplies were not read")
+        continue
+    for name, power_supply in power_supplies.items():
+        if not power_supply.is_ok:
+            print(host, name, "has failed")
+```
+
+## Input
+
+`GetEnvironmentInput` has no field.
+
+## Output
+
+`GetEnvironmentOutput`:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `fans` | `dict[str, Fan] \| None` | The fans, keyed by location. |
+| `temperature_sensors` | `dict[str, TemperatureSensor] \| None` | The temperature sensors, keyed by location. |
+| `power_supplies` | `dict[str, PowerSupply] \| None` | The power supplies, keyed by their name. |
+| `cpus` | `dict[str, Cpu] \| None` | The CPUs, keyed by their ID or name, as text. |
+| `memory` | `Memory \| None` | The memory of the device. |
+
+Each section is `None` when it was not read, because the platform or the library cannot report it, and `{}` when it was read and the device has none, such as a virtual device without fans. A section that is `None` does not fail the host.
+
+| Model | Field | Type | Meaning |
+|---|---|---|---|
+| `Fan` | `is_ok` | `bool` | The fan works. |
+| `TemperatureSensor` | `temperature_celsius` | `float \| None` | The temperature the sensor reports. It can be negative. |
+| `TemperatureSensor` | `is_alert` | `bool \| None` | The temperature is above the alert threshold. |
+| `TemperatureSensor` | `is_critical` | `bool \| None` | The temperature is above the critical threshold. |
+| `PowerSupply` | `is_ok` | `bool` | The power supply works. |
+| `PowerSupply` | `output_watts` | `float \| None` | The power the system draws from it, in watts, `>= 0`. |
+| `PowerSupply` | `capacity_watts` | `float \| None` | The power it can supply, in watts, `>= 0`. |
+| `Cpu` | `usage_percent` | `float \| None` | The CPU usage, from `0` to `100`. |
+| `Memory` | `total_ram_bytes` | `int \| None` | The RAM installed, in bytes, `>= 0`. |
+| `Memory` | `used_ram_bytes` | `int \| None` | The RAM in use, in bytes, `>= 0`. |
+
+## Errors
+
+`get_environment` adds no error. A section that cannot be read is `None`, not an error. A device or connection failure fails the host with the exception that the connection or the library raises.
+
+## Requirements for an implementation
+
+An implementation must:
+
+- Convert memory values into bytes.
+- Return `None` for a section the platform or the library cannot read, and `{}` only when it read the section and found nothing, or when it cannot tell the two cases apart.
+
+
+See the [design document](../../design/getter-operations.md#4-get_environment).

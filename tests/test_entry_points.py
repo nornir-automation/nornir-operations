@@ -10,7 +10,15 @@ from nornir_operations.config import (
     LoadConfig,
     RollbackConfig,
 )
-from nornir_operations.getters import GetConfig
+from nornir_operations.diagnostics import Ping, Traceroute
+from nornir_operations.getters import (
+    GetBgpNeighbors,
+    GetConfig,
+    GetEnvironment,
+    GetFacts,
+    GetInterfaces,
+    GetLldpNeighbors,
+)
 
 EXPECTED = {
     "load_config": LoadConfig,
@@ -22,6 +30,13 @@ EXPECTED = {
     "get_commit_status": GetCommitStatus,
     "configure": Configure,
     "get_config": GetConfig,
+    "get_facts": GetFacts,
+    "get_interfaces": GetInterfaces,
+    "get_lldp_neighbors": GetLldpNeighbors,
+    "get_environment": GetEnvironment,
+    "get_bgp_neighbors": GetBgpNeighbors,
+    "ping": Ping,
+    "traceroute": Traceroute,
 }
 
 
