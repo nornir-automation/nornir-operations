@@ -25,14 +25,26 @@ This library defines Operations similar to the methods of NAPALM and Scrapli Con
 `nornir_operations.getters`: Operations that read data from network devices.
 
 - [`get_config`](docs/operations/getters/get_config.md): read the running, startup or candidate configuration.
+- [`get_facts`](docs/operations/getters/get_facts.md): read the hostname, vendor, model, serial number, software version and uptime.
+- [`get_interfaces`](docs/operations/getters/get_interfaces.md): read the state, description, speed, MTU and MAC address of every interface.
+- [`get_lldp_neighbors`](docs/operations/getters/get_lldp_neighbors.md): read the LLDP neighbors of each interface.
+- [`get_environment`](docs/operations/getters/get_environment.md): read the fans, temperature sensors, power supplies, CPU usage and memory usage.
+- [`get_bgp_neighbors`](docs/operations/getters/get_bgp_neighbors.md): read the BGP peers of each VRF, their state and their prefix counts.
+
+`nornir_operations.diagnostics`: Operations that send traffic from network devices.
+
+- [`ping`](docs/operations/diagnostics/ping.md): send ICMP echo requests to a destination and count the replies.
+- [`traceroute`](docs/operations/diagnostics/traceroute.md): trace the path to a destination, hop by hop.
 
 The errors are in `nornir_operations.exceptions`.
 
 ## Documentation
 
 - [Configuration workflows](docs/workflows.md): a change with a dry run, a review before the commit, and a commit with a time limit.
-- [Implementing the configuration Operations](docs/implementing-operations.md): what a package that runs the Operations on a platform must do.
+- [Implementing the Operations](docs/implementing-operations.md): what a package that runs the Operations on a platform must do, and the rules for output models.
 - [Design of the configuration Operations](docs/design/config-operations.md): the choices made, and how they compare with NAPALM and Scrapli Config.
+- [Design of the getter Operations](docs/design/getter-operations.md): the rules for every output model, and how each field maps to NAPALM.
+- [Design of the diagnostics Operations](docs/design/diagnostics-operations.md): `ping`, `traceroute` and `DiagnosticCommandError`.
 
 ## Install
 

@@ -1,8 +1,8 @@
-# Implementing the configuration Operations
+# Implementing the Operations
 
 This repository defines the Operations: their names, input and output models, and errors. The tasks that run them on a platform are written in other packages, for example a package that calls NAPALM or Scrapli Config. This page describes what such a package must do.
 
-The reasons behind each rule are in the [design document](design/config-operations.md).
+The reasons behind each rule are in the design documents: [configuration Operations](design/config-operations.md), [getter Operations](design/getter-operations.md) and [diagnostics Operations](design/diagnostics-operations.md).
 
 ## Register a task for a platform and a connection
 
@@ -56,6 +56,51 @@ if params.revert_in is not None and params.revert_in % 60:
 
 Nornir marks only that host as failed, and the caller reads `result.exception.field`.
 
+## Follow the rules for output models
+
+The output models of the getters, `ping` and `traceroute` follow eight rules, from the section [Rules for every output model](design/getter-operations.md#rules-for-every-output-model) of the getter design:
+
+1. `None` means that the device or the library did not report the value. An output never uses `""`, `-1` or `-1.0` for "not known".
+2. A text field that the device reports as empty, such as an interface without a description, is `None`.
+3. A whole section, such as the fans of `get_environment`, is `None` when it was not read, and `{}` when it was read and is empty. When the library returns `{}` for both cases, return `{}`.
+4. Records are in dictionaries keyed by their name: an interface by its name, a VRF by its name, a BGP peer by its address.
+5. Keys are the full names the device uses, such as `GigabitEthernet0/1`, not `Gi0/1`. The local interface names of `get_lldp_neighbors` are the same as the keys of `get_interfaces`.
+6. Each field name states its unit, such as `speed_mbps` or `total_ram_bytes`, and the unit is the same on every platform. Convert what the device reports.
+7. A duration is a `float` number of seconds, measured back from the time of the read. Convert a timestamp into a duration.
+8. A count is an `int` greater than or equal to `0`.
+
+The models enforce these rules: they reject a value that breaks one, and never convert it. They reject an empty or blank string in a text field or a key, a negative count, duration, speed, wattage, memory value or prefix count, an MTU or an AS number of `0` or less, a `usage_percent` outside `0` to `100`, a MAC address that is not in the format `FA:16:3E:57:33:61`, and an empty list of LLDP neighbors for an interface. When a task builds an output model with such a value, Pydantic raises `ValidationError` in the task, and Nornir marks the host as failed with it.
+
+So convert each value before you build the model. For example, with NAPALM:
+
+```python
+from nornir.core.task import Result, Task
+
+from nornir_operations.getters import GetInterfacesInput, GetInterfacesOutput, Interface
+
+
+def _none_if_unknown(value: float) -> float | None:
+    return None if value < 0 else value
+
+
+def get_interfaces_eos(task: Task, params: GetInterfacesInput) -> Result[GetInterfacesOutput]:
+    device = task.host.get_connection("napalm", task.nornir.config)
+    interfaces = {
+        name: Interface(
+            is_up=data["is_up"],
+            is_enabled=data["is_enabled"],
+            description=data["description"] or None,
+            speed_mbps=_none_if_unknown(data["speed"]),
+            mtu_bytes=data["mtu"] if data["mtu"] > 0 else None,
+            mac_address=data["mac_address"] or None,
+        )
+        for name, data in device.get_interfaces().items()
+    }
+    return Result(host=task.host, result=GetInterfacesOutput(interfaces=interfaces))
+```
+
+The example leaves `seconds_since_last_flap` as `None` for brevity; EOS reports a timestamp, which an implementation subtracts from the current time.
+
 ## Which error to raise
 
 All errors are in `nornir_operations.exceptions`. Each one requires `operation`, the name of the Operation, as a keyword argument. Their base class, `NornirOperationsError`, is a subclass of Nornir's `OperationError`.
@@ -68,6 +113,9 @@ All errors are in `nornir_operations.exceptions`. Each one requires `operation`,
 | `NoPendingCommit` | none | `confirm_commit` runs and no commit waits for confirmation. |
 | `PendingCommitExists` | none | `commit_config` runs while a commit waits for confirmation. |
 | `LoadConfigError`, `CommitConfigError`, `RollbackConfigError` | `device_output` | The device rejects the action. Their base class is `DeviceRejectedError`. |
+| `DiagnosticCommandError` | `device_output` | The device cannot run the `ping` or `traceroute` command, for example because the VRF does not exist. Its base class is `DeviceRejectedError`. |
+
+The getters add no error. A filter that matches nothing, such as an unknown `vrf` in `get_bgp_neighbors`, returns an empty output, and a section that cannot be read is `None`. A `ping` or `traceroute` that runs and gets no reply is not an error either: return a normal output with `None` for each lost probe.
 
 The requirements of each Operation are on its page:
 
@@ -80,6 +128,13 @@ The requirements of each Operation are on its page:
 - [`get_commit_status`](operations/config/get_commit_status.md)
 - [`configure`](operations/config/configure.md)
 - [`get_config`](operations/getters/get_config.md)
+- [`get_facts`](operations/getters/get_facts.md)
+- [`get_interfaces`](operations/getters/get_interfaces.md)
+- [`get_lldp_neighbors`](operations/getters/get_lldp_neighbors.md)
+- [`get_environment`](operations/getters/get_environment.md)
+- [`get_bgp_neighbors`](operations/getters/get_bgp_neighbors.md)
+- [`ping`](operations/diagnostics/ping.md)
+- [`traceroute`](operations/diagnostics/traceroute.md)
 
 ## What each library can support today
 
