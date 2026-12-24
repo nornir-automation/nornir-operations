@@ -33,7 +33,7 @@ A task is registered for one `(operation, platform, connection)` key, in one of 
 
 The platform is the `platform` of the connection in the inventory (`connection_options.<connection>.platform`), or the `platform` of the host when the connection sets none. NAPALM and Scrapli Config use different platform names, for example `ios` and `cisco_iosxe`; register under the names your users put in their inventory.
 
-Source: the module `nornir.core.operations` of [Nornir 3.7.0b1](https://github.com/nornir-automation/nornir/releases/tag/v3.7.0b1).
+Source: the module `nornir.core.operations` of [Nornir 3.7.0](https://github.com/nornir-automation/nornir/releases/tag/v3.7.0).
 
 ## Keep the state of the candidate on the connection
 
