@@ -6,12 +6,12 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [
-    { name = "Damien Garros", email = "dgarros@gmail.com" }
+    { name = "OpsMill", email = "info@opsmill.com" }
 ]
 requires-python = ">=3.10"
 keywords = ["nornir", "network", "automation", "pydantic", "operations"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: System Administrators",
     "Topic :: System :: Networking",
@@ -22,11 +22,11 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
 ]
 dependencies = [
-    # Operations were introduced in Nornir 3.7 (pre-release at the moment).
-    "nornir>=3.7.0b1,<4",
+    "nornir>=3.7.0,<4",
     "pydantic>=2.7,<3",
 ]
 
